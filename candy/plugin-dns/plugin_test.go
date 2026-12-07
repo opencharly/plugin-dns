@@ -93,4 +93,3 @@ func TestDNSVerb_ModeBox(t *testing.T) {
 		}
 	})
 }
-
