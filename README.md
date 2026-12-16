@@ -48,8 +48,7 @@ Then author the verb in a plan:
 
 - `candy/plugin-dns/` — the plugin module: `plugin.go` (the provider +
   `NewCheckVerb()` / `NewMeta()` / `RunVerb`), `schema/dns.cue` (the
-  self-contained `#DnsInput`), `params/cue_types_gen.go`, `plugin_test.go`,
-  `cmd/serve/main.go`.
+  self-contained `#DnsInput`), `params/cue_types_gen.go`, `plugin_test.go`.
 - `charly.yml` — the root project manifest (`discover: candy`).
 - `.github/workflows/tag-on-merge.yml` — the CalVer tag at every merge commit.
 

@@ -16,7 +16,6 @@ import (
 	"github.com/opencharly/plugin-dns/candy/plugin-dns/params"
 	"github.com/opencharly/sdk"
 	"github.com/opencharly/sdk/kit"
-	pb "github.com/opencharly/spec/proto"
 	"github.com/opencharly/spec/shellquote"
 	"github.com/opencharly/spec/spec"
 )
@@ -31,9 +30,9 @@ func NewCheckVerb() kit.CheckVerbProvider { return verb{} }
 // sdk.NewMeta — the ONE meta both placements use (compiled-in registerCompiledCheckVerb reads
 // it via Describe; cmd/serve serves it out-of-process), so a kit candy has the SAME
 // NewCheckVerb()+NewMeta() shape as every pb-provider plugin (R3).
-func NewMeta() pb.PluginMetaServer {
+func NewMeta() *sdk.Meta {
 	return sdk.NewMeta(
-		[]sdk.ProvidedCapability{{Class: "verb", Word: "dns", InputDef: "#DnsInput", Primary: "dns"}},
+		[]sdk.ProvidedCapability{{Class: "verb", Word: "dns", InputDef: "#DnsInput"}},
 		schemaFS)
 }
 
@@ -44,9 +43,10 @@ func (verb) Reserved() string { return "dns" }
 // RunVerb runs the resolution probe via the live CheckContext. Mirrors the former
 // r.runDNS exactly (in-container getent under ModeBox, host-side net.LookupIP under
 // ModeLive with optional required-address matching).
-func (verb) RunVerb(ctx context.Context, cc kit.CheckContext, op *spec.Op) kit.Result {
+func (verb) RunVerb(ctx context.Context, cc kit.CheckContext, step *spec.Step) spec.CheckOutput {
 	var in params.DnsInput
-	kit.DecodeInput(op.PluginInput, &in)
+	fields, _ := step.Input.(map[string]any)
+	kit.DecodeInput(fields, &in)
 
 	wantResolvable := true
 	if in.Resolvable != nil {
@@ -62,7 +62,7 @@ func (verb) RunVerb(ctx context.Context, cc kit.CheckContext, op *spec.Op) kit.R
 		if isResolvable != wantResolvable {
 			return kit.Failf("resolvable=%v, want %v", isResolvable, wantResolvable)
 		}
-		return kit.Passf("resolvable=%v", isResolvable)
+		return kit.Observe(fmt.Sprintf("resolvable=%v", isResolvable))
 	}
 	// Host-side resolve.
 	ips, err := net.LookupIP(in.DNS)
@@ -77,10 +77,10 @@ func (verb) RunVerb(ctx context.Context, cc kit.CheckContext, op *spec.Op) kit.R
 		}
 		for _, ip := range ips {
 			if want[ip.String()] {
-				return kit.Passf("resolved to %s (match)", ip)
+				return kit.Observe(fmt.Sprintf("resolved to %s (match)", ip))
 			}
 		}
 		return kit.Failf("no resolved address matched required list %v (got %v)", in.Addrs, ips)
 	}
-	return kit.Passf("resolvable=%v", isResolvable)
+	return kit.Observe(fmt.Sprintf("resolvable=%v", isResolvable))
 }
