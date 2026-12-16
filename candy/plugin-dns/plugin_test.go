@@ -60,14 +60,14 @@ func (c *fakeCC) InvokeProvider(context.Context, string, string, string, []byte,
 // charly/checkrun_verbs_test.go's TestRunner_DNSPlugin (#55 decoupling cone, Batch D).
 func TestDNSVerb(t *testing.T) {
 	t.Run("resolvable localhost", func(t *testing.T) {
-		res := verb{}.RunVerb(context.Background(), &fakeCC{mode: kit.ModeLive}, &spec.Op{PluginInput: map[string]any{"dns": "localhost"}})
-		if res.Status != kit.StatusPass {
+		res := verb{}.RunVerb(context.Background(), &fakeCC{mode: kit.ModeLive}, &spec.Step{Input: map[string]any{"dns": "localhost"}})
+		if res.ExitStatus != 0 {
 			t.Errorf("expected pass, got %+v", res)
 		}
 	})
 	t.Run("unresolvable as expected", func(t *testing.T) {
-		res := verb{}.RunVerb(context.Background(), &fakeCC{mode: kit.ModeLive}, &spec.Op{PluginInput: map[string]any{"dns": "this-host-will-never-exist.invalid", "resolvable": false}})
-		if res.Status != kit.StatusPass {
+		res := verb{}.RunVerb(context.Background(), &fakeCC{mode: kit.ModeLive}, &spec.Step{Input: map[string]any{"dns": "this-host-will-never-exist.invalid", "resolvable": false}})
+		if res.ExitStatus != 0 {
 			t.Errorf("expected pass, got %+v", res)
 		}
 	})
@@ -80,15 +80,15 @@ func TestDNSVerb(t *testing.T) {
 func TestDNSVerb_ModeBox(t *testing.T) {
 	t.Run("getent-ok + resolvable:true", func(t *testing.T) {
 		cc := &fakeCC{mode: kit.ModeBox, exec: &fakeExec{responses: []fakeResponse{{matchPrefix: "getent hosts", exit: 0}}}}
-		res := verb{}.RunVerb(context.Background(), cc, &spec.Op{PluginInput: map[string]any{"dns": "localhost", "resolvable": true}})
-		if res.Status != kit.StatusPass {
+		res := verb{}.RunVerb(context.Background(), cc, &spec.Step{Input: map[string]any{"dns": "localhost", "resolvable": true}})
+		if res.ExitStatus != 0 {
 			t.Errorf("expected pass, got %+v", res)
 		}
 	})
 	t.Run("getent-fail + resolvable:false", func(t *testing.T) {
 		cc := &fakeCC{mode: kit.ModeBox, exec: &fakeExec{responses: []fakeResponse{{matchPrefix: "getent hosts", exit: 2}}}}
-		res := verb{}.RunVerb(context.Background(), cc, &spec.Op{PluginInput: map[string]any{"dns": "no.such.host.invalid", "resolvable": false}})
-		if res.Status != kit.StatusPass {
+		res := verb{}.RunVerb(context.Background(), cc, &spec.Step{Input: map[string]any{"dns": "no.such.host.invalid", "resolvable": false}})
+		if res.ExitStatus != 0 {
 			t.Errorf("expected pass, got %+v", res)
 		}
 	})
