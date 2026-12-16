@@ -26,10 +26,9 @@ var schemaFS embed.FS
 // NewCheckVerb returns the dns verb as a kit.CheckVerbProvider for compiled-in registration.
 func NewCheckVerb() kit.CheckVerbProvider { return verb{} }
 
-// NewMeta advertises verb:dns (plugin_input #DnsInput) + the embedded CUE schema, via
-// sdk.NewMeta — the ONE meta both placements use (compiled-in registerCompiledCheckVerb reads
-// it via Describe; cmd/serve serves it out-of-process), so a kit candy has the SAME
-// NewCheckVerb()+NewMeta() shape as every pb-provider plugin (R3).
+// NewMeta advertises verb:dns (plugin_input #DnsInput) + the embedded CUE
+// schema, via sdk.NewMeta — the ONE meta a kit verb serves (charly's compiled-in
+// registerCompiledCheckVerb reads it via Describe); the verb is compiled-in only.
 func NewMeta() *sdk.Meta {
 	return sdk.NewMeta(
 		[]sdk.ProvidedCapability{{Class: "verb", Word: "dns", InputDef: "#DnsInput"}},
