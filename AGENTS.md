@@ -1,61 +1,44 @@
-# AGENTS.md — plugin-dns
+# plugin-dns — agent rules
 
-Standalone plugin repo serving the `dns:` check verb (`verb:dns`, compiled-in,
-host-coupled). The plugin is a Go module at `candy/plugin-dns/` (module path
-`github.com/opencharly/plugin-dns/candy/plugin-dns`); the root `charly.yml` only
-declares `discover: candy` so the repo is a project and its candy is scanned.
+> The org rulebook is the umbrella [`AGENTS.md`](https://github.com/opencharly/opencharly/blob/main/AGENTS.md)
+> (opencharly/opencharly). It governs this repo. This file adds the rules only this repo has; read
+> the org rulebook first. The D-numbers are rows of the umbrella's
+> [`DESIGN.md`](https://github.com/opencharly/opencharly/blob/main/DESIGN.md).
 
-Canonical files:
+## C0 for this repo
 
-- `candy/plugin-dns/charly.yml` — the `plugin-dns:` candy entity (`plugin:`
-  block, `plan:` check).
-- `candy/plugin-dns/plugin.go` — the verb provider (`NewCheckVerb()` /
-  `NewMeta()` / `RunVerb`).
-- `candy/plugin-dns/schema/dns.cue` — the self-contained `#DnsInput` (single
-  source for `params/cue_types_gen.go`).
-- `candy/plugin-dns/params/cue_types_gen.go` — the generated typed input.
-- `candy/plugin-dns/plugin_test.go` — the provider's Go tests.
-- `charly.yml` — the root project manifest (`discover: candy`).
-- `.github/workflows/tag-on-merge.yml` — the CalVer tag at every merge commit.
-- `README.md` — user overview only; never agent guidance.
+- `/charly-internals:plugin` — before any change to the verb or its manifest.
+- `/charly-internals:go` — before any change to Go code or to `schema/dns.cue`.
+- `/charly-check:check` — before a check is written or run.
 
-## Load these skills first (R0)
+## No answer is an error
 
-- `/charly-check:check` — the declarative check-step surface and the verb
-  catalog the `dns:` verb is authored through. This candy carries no `skill:`
-  entity of its own; the gap is tracked in
-  [opencharly/opencharly#291](https://github.com/opencharly/opencharly/issues/291).
-- `/charly-internals:plugin` — the plugin authoring reference: the `plugin:`
-  block, the `verb` provider class, the per-plugin CUE-schema contract.
-- `/charly-internals:git-workflow` — before any git/PR action.
+*Enforces: C3 (D-ROLE-5, D-VENUE-5).* **When:** you change how the verb looks a name up. **Do:** ask core for `exec`
+or `forward`, because core knows the place the check runs in, and never use the resolver of the process the
+plugin runs in. Answer an error when nothing was learned about the name, because a check with `present: false`
+would pass without an answer. **Done when:** `TestThePluginAsksTheNameServerOfTheCheck`,
+`TestThePluginAsksTheResolverOfTheVenue` and `TestAPlaceWithoutAResolverIsNoResult` pass. *Detail:*
+`/charly-internals:plugin`.
 
-## Build / validate / test
+## The schema is the one source of the input
 
-- `go build ./...` in `candy/plugin-dns/` — compile the plugin module.
-- `go test ./...` in `candy/plugin-dns/` — the plugin's Go tests.
-- `charly box validate` at the repo root — the structural check (the candy +
-  `plugin:` block, CUE schema).
-- The merge gate is the **org-wide** `charly/pr-validator` (required check
-  `validate / validate`, defined in `opencharly/.github`); this repo has **no**
-  per-repo candy gate.
-- The R10 consumer is any candy/box plan that authors a `dns:` step.
+*Enforces: C4 (D-SCH-3, D-VERB-3, D-VERB-9).* **When:** you change what a check may write under `dns`.
+**Do:** edit `#DnsCheck` in `schema/dns.cue` and run `go test ./params -update`, which writes
+`params/cue_types_gen.go`. `#DnsCheck` describes the value under the word, never the word as a key, and
+none of the check's own fields, such as `run_as`, `timeout` and `retry`: they are `spec`'s, the same for
+every verb. **Done when:** `TestTheSchemaTakesANameAndItsAddresses` has a case for the change, and
+`go test ./...` passes without `-update`. *Detail:* `/charly-internals:go`, `/charly-check:check`.
 
-## Modify this repo
+## The gate
 
-- Edit the `plugin-dns:` candy entity, the Go source, and `schema/dns.cue`
-  **together** — the schema is the single source for the verb's `params/` struct;
-  regenerate `params/cue_types_gen.go` from it.
-- The verb is COMPILED-IN-ONLY: `RunVerb` needs the live kit check context. Keep
-  the `addrs` shape standalone (it is also a shared base-op field) and the
-  matchers on the shared base op (`sdk.MatchAll`).
+Before a push, run the commands of every class the change has, in this repository's root.
 
-## Landing
+| Change class | Command |
+|---|---|
+| Go code or the schema | `go vet ./...`, `golangci-lint run ./...`, `go test -race ./...` |
+| A `charly.yml` | `charly box validate` |
 
-- PR-only. Every change lands through a pull request; the org-required
-  `charly/pr-validator` validates the diff and body and arms native auto-merge on
-  PASS. Direct pushes to `main` are blocked.
-- History is `git log`: one squash commit per PR, whose message is the PR title and
-  body, at its CalVer tag.
-- The authoritative rulebook is the umbrella `AGENTS.md` in
-  `opencharly/opencharly` and `charly/AGENTS.md` in the charly repo. Do not
-  restate its rules here.
+## Where things are documented
+
+- `README.md` — what the verb does and how a check uses it.
+- `schema/dns.cue` — the input the verb takes.
