@@ -6,4 +6,4 @@ import (
 	"github.com/opencharly/spec/transport"
 )
 
-func main() { transport.Main(dns.NewServer(), dns.CLIMain) }
+func main() { transport.Serve(dns.NewServer()) }

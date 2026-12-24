@@ -3,8 +3,8 @@ module github.com/opencharly/plugin-dns
 go 1.27.5
 
 require (
-	github.com/opencharly/sdk v0.2026356.1538
-	github.com/opencharly/spec v0.2026356.1635
+	github.com/opencharly/sdk v0.2026361.700
+	github.com/opencharly/spec v0.2026361.612
 	golang.org/x/net v0.65.0
 )
 
@@ -33,7 +33,3 @@ require (
 	google.golang.org/grpc v1.86.0 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
 )
-
-replace github.com/opencharly/sdk => ../sdk-venue
-
-replace github.com/opencharly/spec => ../spec-addr

@@ -190,13 +190,6 @@ func TestThePluginAsksTheResolverOfTheVenue(t *testing.T) {
 	venue := plugintest.NewVenue("")
 	plugin := plugintest.Start(t, "./cmd/serve", venue)
 
-	d, err := plugin.Describe(t.Context(), &pb.Empty{})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got, want := string(d.GetDescribe()), `{"module":"`+module+`","method":{"verb":{"dns":["check"]}}}`; got != want {
-		t.Errorf("describe answered %s, want %s", got, want)
-	}
 	for name, resolves := range map[string]bool{"localhost": true, "nobody.invalid": false} {
 		for _, present := range []bool{true, false} {
 			want := unmet
