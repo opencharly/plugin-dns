@@ -114,7 +114,6 @@ const (
 	unmet   = "unmet"
 	invalid = "invalid"
 	unknown = "unavailable"
-	denied  = "denied"
 )
 
 // result is what became of a check: met, unmet or the code of its error.
@@ -227,8 +226,8 @@ func TestAPlaceWithoutAResolverIsNoResult(t *testing.T) {
 func TestThePluginAnswersAnErrorWhenItMayNotLook(t *testing.T) {
 	plugin := plugintest.Start(t, "./cmd/serve", plugintest.NewVenue("venue shell does not serve it"))
 	for _, input := range []map[string]any{{"name": "nobody.invalid", "present": false}, {"name": "nobody.invalid", "present": false, "server": "ns.internal"}} {
-		if got, text := result(t, plugin, input); got != denied {
-			t.Errorf("%v: %s %q, want denied", input, got, text)
+		if got, text := result(t, plugin, input); got != invalid {
+			t.Errorf("%v: %s %q, want invalid", input, got, text)
 		}
 	}
 	if seen, failed := plugintest.Check(t.Context(), t, plugin, "port", map[string]any{"name": "localhost"}, nil); !strings.HasPrefix(failed, "invalid: ") {
