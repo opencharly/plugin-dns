@@ -13,7 +13,7 @@ type DnsCheck struct {
 
 	Name spec.Hostname `yaml:"name,omitempty" json:"name"`
 
-	Address spec.AddressChecks `yaml:"address,omitempty" json:"address,omitempty"`
+	Address spec.AddressChecks `yaml:"address,omitempty" json:"address,omitempty,omitzero"`
 
 	Server spec.Text `yaml:"server,omitempty" json:"server,omitempty"`
 }
